@@ -1,4 +1,7 @@
 import { useState } from "react";
+
+const WEBHOOK_URL =
+  "https://www.qics.cloud/webhook/c2a72594-889f-478a-a3d3-b335fd045211";
 import Header from "./components/Header";
 import ProgressBar from "./components/ProgressBar";
 import SecteurQuestion from "./components/SecteurQuestion";
@@ -26,6 +29,8 @@ function App() {
   const [ca, setCA] = useState(0);
   const [lien, setLien] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   const progress = computeProgress(secteur, nom, activite, stade, lien);
 
@@ -34,8 +39,28 @@ function App() {
   const showCASlider = stade === "confirme";
   const showLienSection = Boolean(stade);
 
-  const handleSubmit = () => {
-    setSubmitted(true);
+  const handleSubmit = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      await fetch(WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          secteur,
+          nom_marque: nom,
+          activite,
+          stade,
+          ca_mensuel: stade === "confirme" ? ca : null,
+          lien,
+        }),
+      });
+      setSubmitted(true);
+    } catch {
+      setError("Une erreur est survenue. Veuillez réessayer.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (submitted) {
@@ -112,6 +137,8 @@ function App() {
             lien={lien}
             onLienChange={setLien}
             onSubmit={handleSubmit}
+            loading={loading}
+            error={error}
           />
         )}
 

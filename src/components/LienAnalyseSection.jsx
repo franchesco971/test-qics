@@ -1,4 +1,4 @@
-export default function LienAnalyseSection({ lien, onLienChange, onSubmit }) {
+export default function LienAnalyseSection({ lien, onLienChange, onSubmit, loading, error }) {
   return (
     <div className="mt-2">
       <div className="bg-white/10 border border-white/20 rounded-2xl px-5 py-5 mb-4">
@@ -16,11 +16,22 @@ export default function LienAnalyseSection({ lien, onLienChange, onSubmit }) {
           className="w-full bg-white/10 border border-white/20 rounded-full px-5 py-3 text-white placeholder-white/40 text-sm outline-none focus:border-white/50 transition-colors"
         />
       </div>
+      {error && (
+        <p className="text-red-400 text-sm text-center mb-3">{error}</p>
+      )}
       <button
         onClick={onSubmit}
-        className="w-full bg-blue-500 hover:bg-blue-600 active:bg-blue-700 text-white font-bold text-base rounded-full py-4 transition-colors duration-200 shadow-lg"
+        disabled={loading}
+        className="w-full bg-blue-500 hover:bg-blue-600 active:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-base rounded-full py-4 transition-colors duration-200 shadow-lg flex items-center justify-center gap-2"
       >
-        Voir mon potentiel →
+        {loading ? (
+          <>
+            <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+            Envoi en cours…
+          </>
+        ) : (
+          "Voir mon potentiel →"
+        )}
       </button>
     </div>
   );
